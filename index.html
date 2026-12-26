@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--bg:#eef1f4;--ink:#1c2733;--mut:#5d6b79;--line:#cfd7de;--card:#fff;--ac:#0f5f73;--ac2:#e3f0f4;--ok:#1f7a4d;--okbg:#e4f4ec;--warn:#b45a09;--warnbg:#fdeedb;--row:#f6f8fa;--hov:#e9f3f6}
+:root{--bg:#b7ccd7;--ink:#1c2733;--mut:#465361;--line:#cfd7de;--card:#fff;--ac:#0f5f73;--ac2:#e3f0f4;--ok:#17663f;--okbg:#e4f4ec;--warn:#b45a09;--warnbg:#fdeedb;--row:#f6f8fa;--hov:#e9f3f6}
 :root[data-theme=dark]{--bg:#10171d;--ink:#e6ecf1;--mut:#92a1af;--line:#2b3946;--card:#18222b;--ac:#5cc0d8;--ac2:#1c3039;--ok:#5fd09a;--okbg:#17352a;--warn:#f0a35a;--warnbg:#3a2a16;--row:#1c2731;--hov:#21323e}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -36,7 +36,7 @@ input.dup{background:var(--warnbg);border-color:var(--warn)}input:disabled{opaci
 .bar input[type=search]{width:260px;border-color:var(--line);background:var(--card)}
 .sp{flex:1}
 .wrap{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:auto;max-height:calc(100vh - 340px);min-height:260px}
-table{width:100%;border-collapse:separate;border-spacing:0;min-width:1400px}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1680px}
 th{background:var(--ac);color:#fff;text-align:right;font-weight:500;padding:11px 8px;white-space:nowrap;position:sticky;top:0;z-index:3}
 :root[data-theme=dark] th{color:#10171d}
 td{border-bottom:1px solid var(--line);padding:3px 4px;vertical-align:middle;background:var(--card)}
@@ -168,13 +168,13 @@ td.dg{background:#f9d6d5!important;color:#9b1c1c!important;font-weight:700}
 <div class="wrap">
  <table>
   <thead><tr>
-   <th class="n">מספור</th><th>תאריך קבלה</th><th>כתובת (רחוב)</th><th>שם מלא</th><th>מס' בית</th><th>מס' דירה</th><th>מדידה</th><th>חריגה</th><th>השבחה</th><th>תאריך שחרור</th><th>הערות</th><th class="x"></th>
+   <th class="n">מספור</th><th>תאריך קבלה</th><th>כתובת (רחוב)</th><th>שם מלא</th><th>מס' בית</th><th>מס' דירה</th><th>מדידה</th><th>חריגה</th><th>השבחה</th><th>תאריך שחרור</th><th>אישור עירייה סרוק</th><th>הערות</th><th class="x"></th>
   </tr></thead>
   <tbody id="rows"></tbody>
  </table>
  <div class="empty" id="empty" hidden>אין שורות להצגה. לחצו על "שורה חדשה" כדי להתחיל.</div>
 </div>
-<p class="hint"><span id="shown"></span> · שורה חדשה מקבלת אוטומטית את המספר הבא ואת תאריך היום · לחיצה על "תאריך שחרור" מזינה את היום · לחיצה על מדידה / חריגה / השבחה מסמנת ✓ · Enter מעביר לשורה הבאה · הנתונים נשמרים בדפדפן הזה. חיבור ל-☁ ענן מסנכרן בין משתמשים ומגבה אוטומטית. מספר כפול מסומן בכתום.</p>
+<p class="hint"><span id="shown"></span> · שורה חדשה מקבלת אוטומטית את המספר הבא ואת תאריך היום · לחיצה על "תאריך שחרור" מזינה את היום · לחיצה על מדידה / חריגה / השבחה מסמנת ✓ · "אישור עירייה סרוק": כן שומר את תאריך היום ונועל, 🔓 פותח לשינוי, 📝 הערה והיסטוריה · Enter מעביר לשורה הבאה · הנתונים נשמרים בדפדפן הזה. חיבור ל-☁ ענן מסנכרן בין משתמשים ומגבה אוטומטית. מספר כפול מסומן בכתום.</p>
 </div>
 
 <div id="ordTop" hidden>
@@ -376,7 +376,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const hash=t=>{let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return 'a'+(h>>>0).toString(36)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sync=(t,ok)=>{$('sync').textContent=t;$('sync').style.color=ok?'var(--ok)':'var(--mut)'};
-function ask(msg,o={}){return new Promise(res=>{
+let askCur=null;
+function ask(msg,o={}){return new Promise(res=>{askCur={msg,o,res};
  const d=$('dlg2'),i=$('i2');$('m2').textContent=msg;$('m2').classList.toggle('redmsg',!!o.red);i.type=o.date?'date':'text';i.hidden=!o.input;i.value=o.def||'';$('no2').hidden=!!o.alert;
  const done=v=>{d.close();res(v)};
  $('ok2').onclick=()=>done(o.input?i.value:true);$('no2').onclick=()=>done(o.input?null:false);
@@ -410,13 +411,19 @@ function stats(){
  const c=(n,l,cl='')=>`<div class="st ${cl}"><b>${n}</b><span>${l}</span></div>`;
  $('stats').innerHTML=c(t,'אישורים שהתקבלו','main')+c(rl,'אישורים ששוחררו','main')+c(t-rl,'ממתינים לשחרור')+c(m,'מדידה')+c(e,'חריגות')+c(b,'השבחה')+c(avg,'ימים ממוצעים עד שחרור');
 }
+// אישור עירייה: סרוק כן/לא, נעילה, תאריך, הערה/לקיחה. ההיסטוריה נשמרת בתוך השורה (munH)
+const munTxt=r=>[r.munT?'נלקח'+(r.munW?' ע"י '+r.munW:'')+(r.munTD?' ב-'+fmt(r.munTD):''):'',r.munN||''].filter(Boolean).join(' · ');
+const munBtns=r=>r.munL?`<span class="munl ${r.mun==='y'?'y':'n'}">🔒 ${r.mun==='y'?'✓ כן · '+fmt(r.munD):'✕ לא'}</span><button class="rw" data-mu="unlock" tabindex="-1" title="פתיחת הנעילה לשינוי" aria-label="פתיחת הנעילה לשינוי">🔓</button>`
+ :`<button class="rw munb${r.mun==='y'?' y':''}" data-mu="y" tabindex="-1" title="האישור נסרק – שומר את התאריך של היום ונועל" aria-pressed="${r.mun==='y'}">✓ כן</button><button class="rw munb${r.mun==='n'?' n':''}" data-mu="n" tabindex="-1" title="האישור לא נסרק – נועל" aria-pressed="${r.mun==='n'}">✕ לא</button>${r.mun?`<button class="rw" data-mu="lock" tabindex="-1" title="נעילה בלי שינוי${r.mun==='y'?' ('+fmt(r.munD)+')':''}" aria-label="נעילה בלי שינוי">🔒</button>`:''}`;
+function munCell(r){const n=Object.keys(r.munH||{}).length,t=munTxt(r);
+ return `<td class="mun"><div class="munr">${munBtns(r)}<button class="munh" data-mu="open" tabindex="0" title="הערה והיסטוריה" aria-label="אישור עירייה: הערה והיסטוריה (${n} רישומים)">📝${n?' '+n:''}</button></div>${t?`<div class="munt${r.munT?' tk0':''}" title="${esc(t)}">${r.munT?'📤 ':''}${esc(t)}</div>`:''}</td>`}
 const FL={all:()=>true,pend:r=>!r.rel,done:r=>!!r.rel,exc:r=>r.exc,meas:r=>r.meas,bet:r=>r.bet};
 function render(){
  const ae=document.activeElement;let keep=null;
  if(ae&&ae.dataset&&ae.dataset.f&&$('rows').contains(ae))keep={id:ae.closest('tr').dataset.id,f:ae.dataset.f,v:ae.value};
  const rs=R(),q=$('q').value.trim().toLowerCase(),cnt={};
  Object.values(rs).forEach(r=>{const n=String(r.num||'');if(n)cnt[n]=(cnt[n]||0)+1});
- const list=ids().filter(id=>{const r=rs[id];return FL[flt](r)&&(!q||[r.num,addrFull(r),r.name,r.note].join(' ').toLowerCase().includes(q))});
+ const list=ids().filter(id=>{const r=rs[id];return FL[flt](r)&&(!q||[r.num,addrFull(r),r.name,r.note,r.munW,r.munN].join(' ').toLowerCase().includes(q))});
  $('rows').innerHTML=list.map(id=>{
   const r={...rs[id]};if(keep&&keep.id===id)r[keep.f]=keep.v;
   const dup=r.num&&cnt[String(r.num)]>1;
@@ -429,6 +436,7 @@ function render(){
   <td class="ap"><input type="text" data-f="apt" value="${esc(r.apt)}" aria-label="מספר דירה"></td>
   ${['meas','exc','bet'].map(f=>`<td class="tg ${r[f]?'on':''}" tabindex="0" data-t="${f}">${r[f]?'✓':''}</td>`).join('')}
   ${r.rel?`<td class="rel on"><span class="rdt"><input type="date" data-f="rel" value="${esc(r.rel)}" aria-label="תאריך שחרור (אפשר לערוך)"><button title="ביטול השחרור" aria-label="ביטול השחרור" data-clr="1">✕</button></span></td>`:'<td class="rel" tabindex="0" data-rel="1">לחצו לשחרור</td>'}
+  ${munCell(r)}
   <td><input type="text" data-f="note" value="${esc(r.note)}" aria-label="הערות" style="min-width:180px"></td>
   <td class="x"><button data-del="1" title="מחיקת שורה" aria-label="מחיקת שורה">🗑</button></td></tr>`}).join('');
  $('empty').hidden=list.length>0;
@@ -450,10 +458,10 @@ $('rows').addEventListener('change',e=>{
 $('rows').addEventListener('click',e=>{
  const tr=e.target.closest('tr');if(!tr)return;const id=tr.dataset.id,r=R()[id];if(!r)return;
  if(e.target.dataset.del){ask('למחוק את השורה?').then(ok=>ok&&setP(rpath(id),null));return}
- if(e.target.dataset.clr){ask('לבטל את תאריך השחרור של שורה '+(r.num||'')+(r.addr?' ('+r.addr+')':'')+'?').then(ok=>ok&&updP(rpath(id),{rel:''}));return}
+ if(e.target.dataset.clr){ask('לבטל את תאריך השחרור של שורה '+(r.num||'')+(r.addr?' ('+r.addr+')':'')+'?').then(ok=>ok&&R()[id]&&updP(rpath(id),{rel:''}));return}
  const td=e.target.closest('td');if(!td)return;
  if(td.dataset.t)updP(rpath(id),{[td.dataset.t]:!r[td.dataset.t]});
- else if(td.dataset.rel&&!r.rel)askDate('האם אתה מאשר את הפעולה?\nשחרור שורה '+(r.num||'')+(r.addr?' – '+r.addr+(r.house?' '+r.house:''):'')+'.').then(v=>v&&updP(rpath(id),{rel:v}));
+ else if(td.dataset.rel&&!r.rel)askDate('האם אתה מאשר את הפעולה?\nשחרור שורה '+(r.num||'')+(r.addr?' – '+r.addr+(r.house?' '+r.house:''):'')+'.').then(v=>v&&R()[id]&&updP(rpath(id),{rel:v}));
 });
 $('rows').addEventListener('keydown',e=>{
  if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='TD'){e.preventDefault();e.target.click();return}
@@ -530,9 +538,9 @@ function getExport(kind,date,sel){
  if(kind==='tabu'){
   const rs=ids().map(id=>R()[id]).filter(r=>hit(r.recv));
   return {title:(S.title||DEFT)+' · '+year,sheet:'אישורים '+year,file:'העברות-אישורים-טאבו-'+year,by:BY.tabu,raw:rs,
-   head:['מספור','תאריך קבלה','כתובת','שם מלא','מס\' בית','מס\' דירה','מדידה','חריגה','השבחה','תאריך שחרור','הערות'],
-   rows:rs.map(r=>[r.num,fmt(r.recv),r.addr,r.name||'',r.house||'',r.apt||'',r.meas?'כן':'',r.exc?'כן':'',r.bet?'כן':'',fmt(r.rel),r.note]),
-   widths:[8,12,28,22,9,9,8,8,8,12,30]};
+   head:['מספור','תאריך קבלה','כתובת','שם מלא','מס\' בית','מס\' דירה','מדידה','חריגה','השבחה','תאריך שחרור','אישור עירייה סרוק','הערת אישור עירייה','הערות'],
+   rows:rs.map(r=>[r.num,fmt(r.recv),r.addr,r.name||'',r.house||'',r.apt||'',r.meas?'כן':'',r.exc?'כן':'',r.bet?'כן':'',fmt(r.rel),r.mun==='y'?'כן – '+fmt(r.munD):r.mun==='n'?'לא':'',munTxt(r),r.note]),
+   widths:[8,12,28,22,9,9,8,8,8,12,14,24,30]};
  }
  if(kind==='info'||kind==='idone'){
   const isD=kind==='idone',src=isD?DN('info'):OP('info'),all=iAll(),list=tsKeys(src).filter(id=>hit(isD?src[id].fin:src[id].sent)),T=isD?'אגרות מידע שטופלו':'אגרות מידע';
@@ -758,7 +766,7 @@ function wireO(kind){
   if(e.target.dataset.del){if(await ask('למחוק את ההזמנה?'))setP(path(id),null);return}
   if(e.target.dataset.back){const {appr,...x}=r;multi({['orders/'+Y.ord+'/'+id]:x,['done/'+Y.ord+'/'+id]:null});return}
   const td=e.target.closest('td');
-  if(td&&td.dataset.appr){const v=await askDate('לאשר את ההזמנה'+(r.addr?' ('+r.addr+')':'')+' ולהעביר אותה ל"הזמנות שטופלו"?');if(v)multi({['done/'+Y.ord+'/'+id]:{...r,appr:v},['orders/'+Y.ord+'/'+id]:null})}
+  if(td&&td.dataset.appr){const v=await askDate('לאשר את ההזמנה'+(r.addr?' ('+r.addr+')':'')+' ולהעביר אותה ל"הזמנות שטופלו"?');const c=OP('ord')[id];if(v&&c)multi({['done/'+Y.ord+'/'+id]:{...c,appr:v},['orders/'+Y.ord+'/'+id]:null})}
  });
  tb.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='TD'){e.preventDefault();e.target.click();return}
@@ -858,7 +866,7 @@ const payInfo=(r,isXk)=>{if(isXk||r.dis==='full')return {rn:RN_FULL,pop:POP_FULL
 function wireE(kind){
  const isP=kind==='paid',isX=kind==='excd',tb=$(isP?'rowsP':isX?'rowsX':'rowsE'),src=()=>isP?PD():isX?XD():EX(),pth=id=>(isP?'excPaid/':isX?'excDis/':'exc/')+eyear+'/'+id;
  async function setPay(id,r,v){const pi=v?payInfo(r,isX):null;
-  if(v&&!isP&&!isX&&r.dis==='part'){await ask(pi.pop,{alert:true,red:true});const cur=src()[id]||r;multi({['exc/'+eyear+'/'+id]:null,['excPaid/'+eyear+'/'+id]:{...cur,status:'שולם',paydate:v,rnote:pi.rn}});return}
+  if(v&&!isP&&!isX&&r.dis==='part'){await ask(pi.pop,{alert:true,red:true,ctx:true});const cur=src()[id];if(!cur)return;multi({['exc/'+eyear+'/'+id]:null,['excPaid/'+eyear+'/'+id]:{...cur,status:'שולם',paydate:v,rnote:pi.rn}});return}
   updP(pth(id),pi?{paydate:v,rnote:pi.rn}:{paydate:v});if(pi)await ask(pi.pop,{alert:true,red:true})}
  async function setDis(id,r,d,force){
   const orig=origOf(r),old=num(r.disM);
@@ -880,7 +888,7 @@ function wireE(kind){
    if(v==='חריגות שפורקו חלקית'||v==='חריגות שפורקו במלואן'){
     const a=await askDis(r,v==='חריגות שפורקו חלקית'?'part':'full');
     if(!a){e.target.blur();drawE('exc');return}
-    await setDis(id,r,a.d,true);return;
+    if(src()[id])await setDis(id,src()[id],a.d,true);return;
    }
    updP(pth(id),{status:v});return;
   }
@@ -1001,7 +1009,7 @@ function wireI(kind){
   if(e.target.dataset.del){if(await ask('למחוק את השורה?'))setP(path(id),null);return}
   if(e.target.dataset.back){const {fin,...x}=r;multi({['info/'+py()+id]:x,['infoDone/'+py()+id]:null});return}
   const td=e.target.closest('td');
-  if(td&&td.dataset.fin){const v=await askDate('לסיים את הטיפול'+(r.addr?' ('+r.addr+')':'')+' ולהעביר ל"אגרות מידע שטופלו"?');if(v)multi({['infoDone/'+py()+id]:{...r,fin:v},['info/'+py()+id]:null})}
+  if(td&&td.dataset.fin){const v=await askDate('לסיים את הטיפול'+(r.addr?' ('+r.addr+')':'')+' ולהעביר ל"אגרות מידע שטופלו"?');const c=OP('info')[id];if(v&&c)multi({['infoDone/'+py()+id]:{...c,fin:v},['info/'+py()+id]:null})}
  });
  tb.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='TD'){e.preventDefault();e.target.click();return}
@@ -1060,7 +1068,7 @@ function wireM(kind){
   if(e.target.dataset.del){if(await ask('למחוק את השורה?'))setP(path(id),null);return}
   if(e.target.dataset.back){const {recv,...x}=r;multi({['imp/'+py()+id]:{...x,status:IMF.includes(x.status)?'נשלח לשמאי':x.status},['impDone/'+py()+id]:null});return}
   const td=e.target.closest('td');
-  if(td&&td.dataset.recv){const mv=IMF.includes(r.status),v=await askDate('לרשום תאריך קבלה'+(r.addr?' ('+r.addr+')':'')+(mv?' ולהעביר ל"השבחות שטופלו"':'')+'?');if(!v)return;if(mv)multi({['impDone/'+py()+id]:{...r,recv:v},['imp/'+py()+id]:null});else updP(path(id),{recv:v})}
+  if(td&&td.dataset.recv){const mv=IMF.includes(r.status),v=await askDate('לרשום תאריך קבלה'+(r.addr?' ('+r.addr+')':'')+(mv?' ולהעביר ל"השבחות שטופלו"':'')+'?');const c=(isD?DN('imp'):OP('imp'))[id];if(!v||!c)return;if(mv)multi({['impDone/'+py()+id]:{...c,recv:v},['imp/'+py()+id]:null});else updP(path(id),{recv:v})}
  });
  tb.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='TD'){e.preventDefault();e.target.click();return}
@@ -1371,7 +1379,7 @@ $('tL').onclick=async e=>{if(e.target.dataset.d&&await ask('למחוק את המ
 async function chkTasks(){if(!ME||ME.role==='guest'||$('dlg2').open)return;const n=Object.entries(S.tasks||{}).filter(([i,t])=>!t.done&&t.due&&t.due<=iso());
  const ug=Object.entries(S.tasks||{}).filter(([i,t])=>!t.done&&t.urg&&!asked.has('U'+i)&&(t.who===ME.id||isA()));
  if(ug.length){ug.forEach(([i])=>asked.add('U'+i));await ask('🚨 משימות דחופות!\n'+ug.map(([i,t])=>'• '+t.title+(t.who===ME.id?'':' – '+((S.users||{})[t.who]||{}).name)+(t.due?' (יעד '+fmt(t.due)+')':'')).join('\n'),{alert:true})}
- for(const [i,t] of n){if(t.who===ME.id&&!asked.has(i)){asked.add(i);const v=await ask('⏰ התראה: המשימה "'+t.title+'" טרם סומנה כטופלה (יעד '+fmt(t.due)+').\nרשמו הערה (סיבה / סטטוס):',{input:true,def:t.note||''});if(v&&v.trim())updP('tasks/'+i,{note:v.trim()})}}
+ for(const [i,t] of n){if(t.who===ME.id&&!asked.has(i)){asked.add(i);const v=await ask('⏰ התראה: המשימה "'+t.title+'" טרם סומנה כטופלה (יעד '+fmt(t.due)+').\nרשמו הערה (סיבה / סטטוס):',{input:true,free:true,def:t.note||''});if(v&&v.trim()&&(S.tasks||{})[i])updP('tasks/'+i,{note:v.trim()})}}
  const k='A'+iso(),o=n.filter(([i,t])=>t.who!==ME.id);if(isA()&&o.length&&!asked.has(k)){asked.add(k);ask('⏰ משימות באיחור שלא טופלו:\n'+o.map(([i,t])=>'• '+t.title+' – '+((S.users||{})[t.who]||{}).name).join('\n'),{alert:true})}}
 setInterval(chkTasks,15000);
 
@@ -1448,7 +1456,7 @@ $('cgA').onclick=()=>{const n=$('cgN').value.trim(),c=catsL();if(!n)return;if(c.
 $('cgL').onclick=async e=>{const d=e.target.closest('.arow');if(!d)return;const i=+d.dataset.i,c=catsL(),old=c[i];
  if(e.target.dataset.s){const n=d.querySelector('input').value.trim();if(!n||n===old)return;if(c.includes(n)){ask('קטגוריה בשם הזה כבר קיימת.',{alert:true});return}
   const nc=c.slice();nc[i]=n;multi({'ui/tabs':curTabs().map(x=>x.c===old?{...x,c:n}:x),'ui/cats':nc})}
- if(e.target.dataset.d&&await ask('למחוק את הקטגוריה "'+old+'"? הלשוניות שבה יעברו ל"כללי".')){const nc=c.filter((x,j)=>j!==i);multi({'ui/tabs':curTabs().map(x=>x.c===old?{...x,c:''}:x),'ui/cats':nc.length?nc:null})}};
+ if(e.target.dataset.d&&await ask('למחוק את הקטגוריה "'+old+'"? הלשוניות שבה יעברו ל"כללי".')){const nc=catsL().filter(x=>x!==old);multi({'ui/tabs':curTabs().map(x=>x.c===old?{...x,c:''}:x),'ui/cats':nc.length?nc:null})}};
 
 [['titleBtn','cpBrand'],['logoBtn','cpBrand'],['cloud','cpCloud'],['bTab','mgBtns']].forEach(([i,t])=>{const b=$(i);if(b){b.classList.remove('sbb');$(t).appendChild(b)}});
 $('bTab').insertAdjacentHTML('beforeend','');$('bTab').firstChild&&0;
@@ -1466,7 +1474,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #dlgu{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden}#dlgu[open]{display:flex;flex-direction:column}
 .cph{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--ac);color:#fff;font-size:21px}:root[data-theme=dark] .cph{color:#10171d}.cph b{flex:1}.cpx{background:rgba(255,255,255,.2);color:inherit;border-color:rgba(255,255,255,.5)}
 .cpb{flex:1;display:flex;min-height:0}#cpNav{width:260px;flex:none;border-inline-end:1px solid var(--line);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:4px;background:var(--row)}
-#cpNav button{width:100%;justify-content:flex-start;gap:10px;border-color:transparent;background:transparent;min-height:50px;font-size:16px;text-align:right}#cpNav button small{display:block;color:var(--mut);font-size:12px}#cpNav button.on{background:var(--ac);color:#fff}#cpNav button.on small{color:#fff;opacity:.85}:root[data-theme=dark] #cpNav button.on{color:#10171d}
+#cpNav button{width:100%;justify-content:flex-start;gap:10px;border-color:transparent;background:transparent;min-height:50px;font-size:16px;text-align:right}#cpNav button svg{width:26px;height:26px;display:block}#cpNav button small{display:block;color:var(--mut);font-size:12px}#cpNav button.on{background:var(--ac);color:#fff}#cpNav button.on small{color:#fff;opacity:.85}:root[data-theme=dark] #cpNav button.on{color:#10171d}
 #cpMain{flex:1;overflow:auto;padding:22px;min-width:0}#cpMain h2{margin-top:0}.cpc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}.cpc h3{margin:0 0 10px}
 #dlgu input[type=checkbox]{width:18px;min-height:0;padding:0}#dlgu input[type=range]{width:150px;padding:0;border:0;min-height:0}#dlgu input[type=color]{width:50px;height:38px;padding:2px}
 .sw{width:36px;height:36px;border-radius:50%!important;padding:0;min-height:0;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}.sw.on{box-shadow:0 0 0 3px var(--ink)}
@@ -1742,7 +1750,7 @@ showT(tsub);DC.forEach(c=>c.show(dsub[c.k]));drawProc();drawLaws();drawDocs();dr
 (function(){
 const rawSet=ls.set,PK=['tabu_a11y','tabu_dens_v1','tabu_skin','tabu_theme_v1','tabu_top2','tabu_ui2'];
 let H=[],cur='',loading=false,busy=false,pend={},open=false,timer=0;
-const AC=()=>Object.assign({on:true,name:'עוזרת אישית',view:true,edit:true,del:true,voice:true},(S.ui&&S.ui.assist)||{});
+const AC=()=>Object.assign({on:true,ic:'🤖',name:'עוזרת אישית',view:true,edit:true,del:true,voice:true},(S.ui&&S.ui.assist)||{});
 const dev=()=>{let d=ls.get('tabu_dev');if(!d){d=uid();rawSet('tabu_dev',d)}return d};
 const pid=()=>ME?(ME.id||'g_'+dev()):'';
 const rm=k=>{try{localStorage.removeItem(k)}catch(e){}};
@@ -1874,6 +1882,21 @@ async function llm(txt,key){
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:900,system:sys,messages:[{role:'user',content:(ctx?'הקשר קודם:\n'+ctx+'\n\n':'')+'בקשה: '+txt}]})});
  const d=await r.json(),tx=(d.content||[]).map(c=>c.text||'').join(''),m=tx.match(/\{[\s\S]*\}/);if(!m)throw 0;return JSON.parse(m[0])}
 
+// ---------- אייקונים לבחירה ----------
+const sv=(bg,b)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="${bg}"/>${b}</svg>`,
+ bod=c=>`<path d="M8 43c1-9 8-13 16-13s15 4 16 13a24 24 0 0 1-32 0z" fill="${c}"/>`,
+ fc=(sk,x='')=>`<path d="M20 26h8v6a4 4 0 0 1-8 0z" fill="${sk}"/><ellipse cx="24" cy="20.500" rx="7.500" ry="8.500" fill="${sk}"/><circle cx="21" cy="21" r="1" fill="#2b2320"/><circle cx="27" cy="21" r="1" fill="#2b2320"/><path d="M21.300 24.800q2.700 2.200 5.400 0" fill="none" stroke="#a8433f" stroke-width="1.300" stroke-linecap="round"/>${x}`;
+const AVA={
+ long:['שיער ארוך',sv('#d9ecf2','<path d="M12 36c-1-8 1-10 1-16a11 11 0 0 1 22 0c0 6 2 8 1 16z" fill="#5b3a29"/>'+bod('#0f5f73')+fc('#f3c9a8','<path d="M16 20c1-6 4-8 8-8s8 2 8 8c-3-1-6-3-8-6-2 3-5 5-8 6z" fill="#5b3a29"/>'))],
+ bob:['קארה',sv('#fbe3d6','<path d="M13 29c-1-3-.5-6-.5-9a11.500 11.500 0 0 1 23 0c0 3 .5 6-.5 9z" fill="#23202b"/>'+bod('#b0273f')+fc('#e8b48f','<path d="M16 19c0-6 4-8 8-8s8 2 8 8z" fill="#23202b"/>'))],
+ bun:['קוקו אסוף',sv('#e6e0f5','<circle cx="24" cy="7.500" r="4.500" fill="#b5562b"/><path d="M15 23c-2-9 3-13 9-13s11 4 9 13z" fill="#b5562b"/>'+bod('#7a3fb0')+fc('#f7d3b8','<path d="M16.500 18c1-5 4-7 7.500-7s6.500 2 7.500 7c-5-1-9-2-11-4-1 2-2 3-4 4z" fill="#b5562b"/>'))],
+ head:['נציגת שירות',sv('#d8efe2','<path d="M13 31c-1-4 0-7 0-11a11 11 0 0 1 22 0c0 4 1 7 0 11z" fill="#3a2a20"/>'+bod('#1f7a4d')+fc('#c98d64','<path d="M16 19c1-6 4-8 8-8s7 2 8 8c-5 0-9-2-11-5-1 2-3 4-5 5z" fill="#3a2a20"/><path d="M14 21a10 10 0 0 1 20 0" fill="none" stroke="#1c2733" stroke-width="2"/><rect x="12" y="19" width="4" height="7" rx="2" fill="#1c2733"/><rect x="32" y="19" width="4" height="7" rx="2" fill="#1c2733"/><path d="M14 26q1 4 7 4" fill="none" stroke="#1c2733" stroke-width="1.600"/><circle cx="21.500" cy="30" r="1.500" fill="#1c2733"/>'))],
+ scarf:['כיסוי ראש',sv('#fdf0cf','<path d="M12 34c-1-6 0-10 0-14a12 12 0 0 1 24 0c0 4 1 8 0 14z" fill="#2a6fdb"/>'+bod('#37474f')+fc('#f0c3a0','<path d="M16 19c0-6 4-9 8-9s8 3 8 9c-4-4-12-4-16 0z" fill="#1e55ad"/>'))],
+ bot:['רובוטית',sv('#0f5f73','<path d="M24 8v6" stroke="#fff" stroke-width="2"/><circle cx="24" cy="7.500" r="2.500" fill="#ffd54f"/><rect x="11" y="14" width="26" height="20" rx="8" fill="#fff"/><rect x="7" y="20" width="4" height="8" rx="2" fill="#bfe3ec"/><rect x="37" y="20" width="4" height="8" rx="2" fill="#bfe3ec"/><circle cx="19" cy="23" r="2.600" fill="#0f5f73"/><circle cx="29" cy="23" r="2.600" fill="#0f5f73"/><path d="M19 28.500q5 3.500 10 0" fill="none" stroke="#0f5f73" stroke-width="2" stroke-linecap="round"/><path d="M15 44a9 9 0 0 1 18 0z" fill="#bfe3ec"/>')]};
+const EMJ=['🤖','👩‍💼','👩‍💻','🧑‍💼','💬','✨','💡','🦉','⭐','🏛️'];
+const icH=i=>AVA[i]?AVA[i][1]:esc(i||'🤖');
+const icGrid=cur=>[...Object.entries(AVA).map(([k,v])=>[k,v[0]]),...EMJ.map(e=>[e,e])].map(([k,l])=>`<button type="button" class="icb${k===cur?' on':''}" data-ic="${k}" title="${l}" aria-label="אייקון: ${l}" aria-pressed="${k===cur}">${icH(k)}</button>`).join('');
+
 // ---------- ממשק ----------
 document.head.insertAdjacentHTML('beforeend',`<style>
 #asBox{position:fixed;z-index:30;direction:rtl}#asBox[hidden],#asP[hidden],#asFab[hidden]{display:none}
@@ -1890,8 +1913,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #asF{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}#asF input{flex:1;border:1px solid var(--line);background:var(--card)}
 #asMic.on{background:#e5484d;color:#fff;border-color:#e5484d;animation:pl 1s infinite}
 #asLk .dcadd{margin-top:10px}
+#asFab svg{width:100%;height:100%;border-radius:50%;pointer-events:none}#asT{display:flex;align-items:center;gap:7px}#asT svg{width:28px;height:28px;flex:none}
+#asIp,#asIc{display:flex;flex-wrap:wrap;gap:8px}#asIp{padding:10px;border-bottom:1px solid var(--line)}#asIp[hidden]{display:none}
+.icb{width:50px;height:50px;min-height:0;padding:3px;border-radius:50%!important;font-size:26px;justify-content:center;border:2px solid var(--line)}.icb svg{width:100%;height:100%}.icb.on{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac)}
+#asP.mn{height:auto}#asP.mn>:not(#asH){display:none!important}#asH button[hidden]{display:none}
 </style>`);
-document.body.insertAdjacentHTML('beforeend',`<div id="asBox" class="no-print" hidden><button id="asFab" aria-label="עוזרת אישית">🤖</button><div id="asP" hidden role="dialog" aria-label="עוזרת אישית"><div id="asH"><b id="asT">🤖 עוזרת אישית</b><button data-nd id="asClr" title="ניקוי השיחה">🧹</button><button data-nd id="asX" title="סגירה">✕</button></div><div id="asN2"></div><div id="asMsgs"></div><div id="asF"><button id="asMic" title="פקודה קולית">🎤</button><input type="text" id="asI" placeholder="שאלו או תנו פקודה…" autocomplete="off"><button class="pri" id="asS">שליחה</button></div></div></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="asBox" class="no-print" hidden><button id="asFab" aria-label="עוזרת אישית">🤖</button><div id="asP" hidden role="dialog" aria-label="עוזרת אישית"><div id="asH"><b id="asT">🤖 עוזרת אישית</b><button data-nd id="asIb" title="החלפת אייקון" aria-label="החלפת אייקון" hidden>🎭</button><button data-nd id="asClr" title="ניקוי השיחה" aria-label="ניקוי השיחה">🧹</button><button data-nd id="asMn" title="מזעור" aria-label="מזעור">—</button><button data-nd id="asX" title="יציאה" aria-label="יציאה">✕</button></div><div id="asIp" hidden></div><div id="asN2"></div><div id="asMsgs"></div><div id="asF"><button id="asMic" title="פקודה קולית">🎤</button><input type="text" id="asI" placeholder="שאלו או תנו פקודה…" autocomplete="off"><button class="pri" id="asS">שליחה</button></div></div></div>`);
 const box=$('asBox'),panel=$('asP'),fab=$('asFab'),inp=$('asI');
 function place(x,y){const w=box.offsetWidth,h=box.offsetHeight;x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-h-4,y));box.style.left=x+'px';box.style.top=y+'px'}
 const savePos=()=>rawSet('tabu_apos',JSON.stringify({x:box.offsetLeft,y:box.offsetTop}));
@@ -1899,8 +1926,11 @@ function drag(h,tap){let s=null;
  h.addEventListener('pointerdown',e=>{if(e.target.closest('[data-nd]'))return;s={x:e.clientX,y:e.clientY,l:box.offsetLeft,t:box.offsetTop,m:0};try{h.setPointerCapture(e.pointerId)}catch(_){}});
  h.addEventListener('pointermove',e=>{if(!s)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(Math.abs(dx)+Math.abs(dy)>5)s.m=1;if(s.m)place(s.l+dx,s.t+dy)});
  h.addEventListener('pointerup',()=>{if(!s)return;const m=s.m;s=null;if(m)savePos();else if(tap)tap()})}
-function setOpen(v){open=v;panel.hidden=!v;fab.hidden=v;place(box.offsetLeft,box.offsetTop);if(v){render();inp.focus()}}
-drag(fab,()=>setOpen(true));drag($('asH'));$('asX').onclick=()=>setOpen(false);
+function mini(v){panel.classList.toggle('mn',v);const b=$('asMn');b.textContent=v?'▢':'—';b.title=v?'הגדלה':'מזעור';b.setAttribute('aria-label',b.title);place(box.offsetLeft,box.offsetTop)}
+function setOpen(v){open=v;$('asIp').hidden=true;mini(false);panel.hidden=!v;fab.hidden=v;place(box.offsetLeft,box.offsetTop);if(v){render();inp.focus()}}
+drag(fab,()=>setOpen(true));drag($('asH'));$('asX').onclick=()=>setOpen(false);$('asMn').onclick=()=>mini(!panel.classList.contains('mn'));
+$('asIb').onclick=()=>{mini(false);const p=$('asIp');p.hidden=!p.hidden;p.innerHTML=icGrid(AC().ic)};
+$('asIp').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;updP('ui/assist',{ic:b.dataset.ic});$('asIp').hidden=true};
 addEventListener('resize',()=>place(box.offsetLeft,box.offsetTop));
 {let p;try{p=JSON.parse(ls.get('tabu_apos'))}catch(e){}box.style.left=(p?p.x:16)+'px';box.style.top=(p?p.y:Math.max(8,innerHeight-90))+'px'}
 function render(){
@@ -1948,7 +1978,7 @@ let bk='',unb=null;
 setInterval(()=>{if(!ME){if(unb){unb();unb=null}bk='';return}if(!fdb)return;const k=pid()+'|'+root;if(bk===k)return;bk=k;if(unb)unb();
  const pr=fdb.ref(root+'_priv/pf/'+pid()),f=s=>{const v=s.val();if(!v){pushPf();return}if(nm(v)!==nm(collect()))applyPrefs(v)};pr.on('value',f,()=>{});unb=()=>pr.off('value',f);
  if(ME.id&&ME.role!=='guest')fdb.ref(root+'_priv/h/'+ME.id).once('value').then(s=>{const v=s.val();if(!v)return;const a=Array.isArray(v)?v:Object.values(v);if(a.length>H.length){H=a;render()}}).catch(()=>{})},1500);
-function showCfg(){const c=AC();box.hidden=!(ME&&c.on);$('asT').textContent='🤖 '+c.name;fab.title=c.name;$('asMic').hidden=!c.voice;if(box.hidden&&open)setOpen(false)}
+function showCfg(){const c=AC();box.hidden=!(ME&&c.on);if(fab.dataset.i!==c.ic){fab.dataset.i=c.ic;fab.innerHTML=icH(c.ic);const n=document.querySelector('#cpNav [data-s=as]>span');if(n)n.innerHTML=icH(c.ic)}$('asT').innerHTML=icH(c.ic)+' <span>'+esc(c.name)+'</span>';$('asIb').hidden=!isA();fab.title=c.name;$('asMic').hidden=!c.voice;if(box.hidden&&open)setOpen(false)}
 function onLogin(){if(!ME)return;const id=pid();if(cur===id)return;cur=id;bk='';
  let p=null;try{p=JSON.parse(ls.get('tabu_pf_'+id))}catch(e){}applyPrefs(p);
  H=[];if(ME.id&&ME.role!=='guest'){try{H=JSON.parse(ls.get('tabu_ah_'+ME.id))||[]}catch(e){H=[]}}
@@ -1959,19 +1989,22 @@ $('bOut').addEventListener('click',onLogout);
 if(ME)onLogin();
 
 // ---------- לוח בקרה: הגדרות העוזרת ----------
-CPS.push(['as','🤖','העוזרת האישית','שם, הרשאות וקול']);
-$('cpNav').insertAdjacentHTML('beforeend','<button data-s="as"><span style="font-size:22px">🤖</span><span>העוזרת האישית<small>שם, הרשאות וקול</small></span></button>');
+CPS.push(['as','🤖','העוזרת האישית','שם, אייקון, הרשאות וקול']);
+$('cpNav').insertAdjacentHTML('beforeend','<button data-s="as"><span style="font-size:22px">🤖</span><span>העוזרת האישית<small>שם, אייקון, הרשאות וקול</small></span></button>');
 $('cpMain').insertAdjacentHTML('beforeend',`<section data-s="as" hidden><h2>🤖 העוזרת האישית</h2>
 <div class="cpc"><h3>הגדרות</h3><div class="arow"><label>שם העוזרת:</label><input type="text" id="asNm" style="flex:1"></div>
+<h3>אייקון העוזרת</h3><p class="hint">בוחרים אייקון ולוחצים "שמירה". השינוי מופיע אצל כל המשתמשים.</p><div id="asIc" style="margin-bottom:12px"></div>
 <div class="arow"><label><input type="checkbox" id="asOn"> פעילה באתר</label><label><input type="checkbox" id="asVc"> פקודה קולית (מיקרופון)</label></div></div>
 <div class="cpc"><h3>מה מותר לעוזרת</h3><p class="hint">ההרשאה בפועל היא החיתוך בין הגדרות כאן להרשאות של המשתמש בכל לשונית (עובד בלי הרשאת מחיקה – גם העוזרת לא תמחק בשבילו). אורח – שאלות בלבד תמיד.</p>
 <div class="arow"><label><input type="checkbox" id="asV"> 👁 צפייה (תשובות על נתונים: ספירה וחיפוש)</label></div><div class="arow"><label><input type="checkbox" id="asE"> ✏️ הוספה ועריכה</label></div><div class="arow"><label><input type="checkbox" id="asD"> 🗑 מחיקה (תמיד באישור בצ'אט)</label></div>
 <div class="arow"><button class="pri" id="asSv">שמירה</button><span class="hint" id="asMsg" style="margin:0"></span></div></div>
 <div class="cpc"><h3>מצב מתקדם – הבנה חופשית (אופציונלי)</h3><p class="hint">בלי מפתח העוזרת מבינה פקודות מובנות ושאלות נפוצות. עם מפתח Claude API היא מבינה ניסוח חופשי. המפתח נשמר במכשיר הזה בלבד ולא בענן.</p>
 <div class="arow"><input type="text" dir="ltr" id="asK" placeholder="sk-ant-..." style="flex:1"><button id="asKs">שמירת מפתח</button><button id="asKc">הסרה</button></div></div></section>`);
-const fillAs=()=>{const c=AC();$('asNm').value=c.name;$('asOn').checked=!!c.on;$('asVc').checked=!!c.voice;$('asV').checked=!!c.view;$('asE').checked=!!c.edit;$('asD').checked=!!c.del;$('asK').value=ls.get('tabu_ai_key')?'••••••••':''};
+let icSel='🤖';
+$('asIc').onclick=e=>{const b=e.target.closest('[data-ic]');if(b){icSel=b.dataset.ic;$('asIc').innerHTML=icGrid(icSel)}};
+const fillAs=()=>{const c=AC();icSel=c.ic;$('asIc').innerHTML=icGrid(icSel);$('asNm').value=c.name;$('asOn').checked=!!c.on;$('asVc').checked=!!c.voice;$('asV').checked=!!c.view;$('asE').checked=!!c.edit;$('asD').checked=!!c.del;$('asK').value=ls.get('tabu_ai_key')?'••••••••':''};
 $('cpNav').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.s==='as')fillAs()});
-$('asSv').onclick=()=>{setP('ui/assist',{name:$('asNm').value.trim()||'עוזרת אישית',on:$('asOn').checked,voice:$('asVc').checked,view:$('asV').checked,edit:$('asE').checked,del:$('asD').checked});$('asMsg').textContent='נשמר ✓';setTimeout(()=>{$('asMsg').textContent=''},2500)};
+$('asSv').onclick=()=>{setP('ui/assist',{ic:icSel,name:$('asNm').value.trim()||'עוזרת אישית',on:$('asOn').checked,voice:$('asVc').checked,view:$('asV').checked,edit:$('asE').checked,del:$('asD').checked});$('asMsg').textContent='נשמר ✓';setTimeout(()=>{$('asMsg').textContent=''},2500)};
 $('asKs').onclick=()=>{const v=$('asK').value.trim();if(v&&!v.startsWith('•')){rawSet('tabu_ai_key',v);$('asK').value='••••••••'}};
 $('asKc').onclick=()=>{rm('tabu_ai_key');$('asK').value=''};
 
@@ -1999,14 +2032,16 @@ const rawSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const R=document.documentElement,clone=o=>JSON.parse(JSON.stringify(o));
 const gp=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o),sp=(o,p,v)=>{const a=p.split('.'),l=a.pop();let t=o;a.forEach(k=>t=t[k]=t[k]||{});t[l]=v};
 document.head.insertAdjacentHTML('beforeend','<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&family=Assistant:wght@400;700&family=Varela+Round&family=Secular+One&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">');
-const BG={aurora:['#0f2027','#2c5364',1,'Aurora'],sunset:['#ff9a9e','#fbc2eb',0,'שקיעה'],ocean:['#2193b0','#6dd5ed',0,'אוקיינוס'],violet:['#667eea','#764ba2',1,'סגול'],midnight:['#0b1020','#1b2a52',1,'חצות'],mint:['#d4fc79','#96e6a1',0,'מנטה'],forest:['#134e5e','#71b280',1,'יער']};
+const BG={aurora:['#0a171d','#1b3b49',1,'Aurora'],sunset:['#ff9a9e','#fbc2eb',0,'שקיעה'],ocean:['#0a3a4d','#1a6a87',1,'אוקיינוס'],violet:['#667eea','#764ba2',1,'סגול'],midnight:['#0b1020','#1b2a52',1,'חצות'],mint:['#d4fc79','#96e6a1',0,'מנטה'],forest:['#134e5e','#71b280',1,'יער']};
 const BGO=[['','ללא רקע מיוחד'],...Object.entries(BG).map(([k,v])=>[k,v[3]]),['custom','צבעים מותאמים']];
 const lum=h=>{const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(h||'');if(!m)return 1;return(.299*parseInt(m[1],16)+.587*parseInt(m[2],16)+.114*parseInt(m[3],16))/255};
-const grad=(bg,c1,c2,a)=>bg==='custom'?`linear-gradient(${a||135}deg,${c1},${c2})`:BG[bg]?`linear-gradient(135deg,${BG[bg][0]},${BG[bg][1]})`:'';
-const isDark=(bg,c1)=>bg==='custom'?lum(c1)<.5:!!(BG[bg]&&BG[bg][2]);
+// הכהיית צבע באחוזים (מחוון "כהות הרקע")
+const shade=(h,d)=>{const m=/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(h||'');if(!m||!d)return h;return '#'+[1,2,3].map(i=>Math.round(parseInt(m[i],16)*(1-d/100)).toString(16).padStart(2,'0')).join('')};
+const grad=(bg,c1,c2,a,d)=>bg==='custom'?`linear-gradient(${a||135}deg,${shade(c1,d)},${shade(c2,d)})`:BG[bg]?`linear-gradient(135deg,${shade(BG[bg][0],d)},${shade(BG[bg][1],d)})`:d?`linear-gradient(color-mix(in srgb,var(--bg),#000 ${+d}%),color-mix(in srgb,var(--bg),#000 ${+d}%))`:'';
+const isDark=(bg,c1,c2,d)=>{if(BG[bg]&&BG[bg][2])return true;if(!d)return bg==='custom'&&lum(c1)<.5;const p=bg==='custom'?[c1,c2]:BG[bg]||['#b7ccd7','#b7ccd7'];return(lum(shade(p[0],d))+lum(shade(p[1],d)))/2<.5};
 const DA={fs:100,font:'',flt:'',hl:0,hh:0,fc:0,bd:0,sp:0,cur:0,nm:0,tg:0,col:0,tc:'#000000',bc:'#ffffff',lc:'#0000ee',bx:-1,by:-1,px:-1,py:-1};
-const DK={st:'default',op:55,bl:14,nc:'#00e5ff',gw:14,bg:'',c1:'#667eea',c2:'#764ba2',ang:135,an:0,sc:{side:1,tabs:1,tbl:1,card:1,top:1,dlg:1},tb:'default',tab:'default',fl:0,flt:0,hov:0,grad:0,sb:0};
-const DL={bg:'aurora',c1:'#667eea',c2:'#764ba2',st:'glass',nc:'#00e5ff',ti:'',lg:1,an:1};
+const DK={st:'default',op:55,bl:14,nc:'#00e5ff',gw:14,bg:'',c1:'#667eea',c2:'#764ba2',ang:135,dk:0,an:0,sc:{side:1,tabs:1,tbl:1,card:1,top:1,dlg:1},tb:'default',tab:'default',fl:0,flt:0,hov:0,grad:0,sb:0};
+const DL={bg:'aurora',c1:'#667eea',c2:'#764ba2',st:'glass',nc:'#00e5ff',ti:'',lg:1,an:1,dk:0};
 let A=clone(DA),K=clone(DK),LK=clone(DL);
 const ADD={on:1,ttl:'תפריט נגישות',ic:'♿',bc:'#1565c0',sz:46,drag:1,dx:0,dy:.42,hide:{},lab:{},gt:{},def:{},cu:{}};
 const AD=()=>Object.assign(clone(ADD),(S.ui&&S.ui.a11y)||{});
@@ -2062,15 +2097,17 @@ const saveA=()=>{const b=baseA(),o={};Object.keys(A).forEach(k=>{if(JSON.stringi
 const SEL={side:'#side',tabs:'#side .tab,button.chip,#catbar,#subtabs',tbl:'.wrap',card:'.st,.dc,.cpc,.tk2,.pr,.lwc,.dcr,#logp,.banner',top:'#topbar',dlg:'dialog'};
 function skCss(){
  const k=K,L=Object.keys(SEL).filter(x=>k.sc[x]).map(x=>SEL[x]).join(',')||'#__none',T=k.sc.tbl&&['glass','transparent','neon'].includes(k.st);
- let c=`:root{--op:${k.op}%;--bl:${k.bl}px;--nc:${k.nc};--gw:${k.gw}px}`;
+ let c=`:root{--op:${k.op}%;--opt:calc(var(--op)/4);--bl:${k.bl}px;--nc:${k.nc};--gw:${k.gw}px}`;const dkb=isDark(k.bg,k.c1,k.c2,k.dk);
+ // רקע כהה + מצב בהיר: כרטיסים שקופים מקבלים יותר אטימות כדי שהטקסט יישאר קריא
+ if(dkb&&(k.bg==='ocean'||k.dk))c+=`:root:not([data-theme=dark]){--op:${Math.max(k.op,84)}%;--opt:84%}`;
  const bd='border-block-color:rgba(255,255,255,.3)!important;border-inline-end-color:rgba(255,255,255,.3)!important';
  if(k.st==='glass')c+=`${L}{background:color-mix(in srgb,var(--card) var(--op),transparent)!important;-webkit-backdrop-filter:blur(var(--bl)) saturate(1.5);backdrop-filter:blur(var(--bl)) saturate(1.5);${bd};box-shadow:0 8px 30px rgba(0,0,0,.16)!important}`;
- if(k.st==='transparent')c+=`${L}{background:color-mix(in srgb,var(--card) calc(var(--op)/4),transparent)!important;${bd};box-shadow:none!important}`;
+ if(k.st==='transparent')c+=`${L}{background:color-mix(in srgb,var(--card) var(--opt),transparent)!important;${bd};box-shadow:none!important}`;
  if(k.st==='neon')c+=`${L}{--card:#0a1020;--ink:#e8f7ff;--mut:#8fb0c4;--row:#0e1830;--hov:#14264a;--line:color-mix(in srgb,var(--nc) 45%,transparent);background:color-mix(in srgb,#0a1020 88%,transparent)!important;color:var(--ink);border-block-color:var(--nc)!important;border-inline-end-color:var(--nc)!important;box-shadow:0 0 var(--gw) color-mix(in srgb,var(--nc) 55%,transparent),inset 0 0 calc(var(--gw)/2) color-mix(in srgb,var(--nc) 18%,transparent)!important}
  :is(${L}) :is(h2,h3,.acch){text-shadow:0 0 calc(var(--gw)/2) var(--nc)}#side .tab.on,button.chip.on{box-shadow:0 0 var(--gw) var(--nc)!important}`;
  if(k.st==='soft')c+=`${L}{border-color:transparent!important;box-shadow:7px 7px 16px rgba(0,0,0,.14),-7px -7px 16px rgba(255,255,255,.6)!important}:root[data-theme=dark] :is(${L}){box-shadow:7px 7px 16px rgba(0,0,0,.45),-5px -5px 12px rgba(255,255,255,.05)!important}`;
  if(k.st==='flat')c+=`${L}{border-color:transparent!important;box-shadow:none!important}`;
- if(['glass','transparent'].includes(k.st))c+=`#side .tab.on,button.chip.on{background:color-mix(in srgb,var(--ac) 85%,transparent)!important}`;
+ if(['glass','transparent'].includes(k.st))c+=`#side .tab.on,button.chip.on{background:color-mix(in srgb,var(--ac) 85%,transparent)!important;color:#fff!important}:root[data-theme=dark] :is(#side .tab.on,button.chip.on){color:#10171d!important}`;
  if(k.sc.top&&['glass','transparent'].includes(k.st))c+=`#topbar{background:color-mix(in srgb,var(--tc) 62%,transparent)!important}`;
  if(T)c+=`.wrap table td{background:transparent!important}.wrap tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--ac) 7%,transparent)!important}.wrap tbody tr:hover td{background:color-mix(in srgb,var(--ac) 16%,transparent)!important}.wrap table th{background:color-mix(in srgb,var(--ac) 78%,transparent)!important}.wrap table td.n{background:color-mix(in srgb,var(--card) 88%,transparent)!important}`;
  const tb={grid:'.wrap table :is(td,th){border:1px solid var(--line)!important}',lines:'.wrap tbody tr td{background:var(--card)!important}',cards:'.wrap table{border-spacing:0 8px!important}.wrap tbody td{border:0!important}.wrap tbody td:first-child{border-radius:0 12px 12px 0}.wrap tbody td:last-child{border-radius:12px 0 0 12px}.wrap tbody tr{filter:drop-shadow(0 2px 5px rgba(0,0,0,.12))}',minimal:'.wrap table th{background:transparent!important;color:var(--ac)!important;border-bottom:2px solid var(--ac)}.wrap table td{border-bottom-color:transparent!important}'};
@@ -2082,18 +2119,18 @@ function skCss(){
  if(k.hov)c+='.st,.dc,.dcr,.tk2,.pr,button:not(#asFab){transition:transform .15s,box-shadow .15s}.st:hover,.dc:hover,.dcr:hover,.tk2:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.2)}button:hover{transform:translateY(-1px)}';
  if(k.grad)c+='button.pri,.cph,.wrap th{background-image:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 55%,#a855f7))!important;border-color:transparent!important}';
  if(k.sb)c+='*{scrollbar-width:thin;scrollbar-color:var(--ac) transparent}::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:var(--ac);border-radius:9px}';
- const g=grad(k.bg,k.c1,k.c2,k.ang);
+ const g=grad(k.bg,k.c1,k.c2,k.ang,k.dk);
  if(g){c+=`body{background:${g} ${k.an?'':'fixed'}!important;${k.an?'background-size:300% 300%!important;animation:skbg 16s ease infinite':''}}@keyframes skbg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}`;
-  if(isDark(k.bg,k.c1))c+='body>header h1,body>header .sub,[id^=v-]>.hint,[id^=v-] .hint{color:#e8eef5!important}';}
+  if(dkb)c+='body>header h1,body>header .sub,[id^=v-]>.hint,[id^=v-] .hint,[id^=v-] h2,body>[id$=Top] h2,[id^=v-] .empty{color:#e8eef5!important}body>header .sub *{color:inherit!important}[id^=v-] .redh{color:#ffc2c2!important;border-color:#ffc2c2}[id^=v-] .acch{border-color:#e8eef5}[id^=v-] button:is(.pri,.on){border-color:rgba(255,255,255,.5)!important}[id^=v-] :is(.wrap,.dc,.lwc,.dcr,.pr,.tk2) :is(.hint,.empty){color:var(--mut)!important}';}
  return c}
 const applyK=()=>{st('skCss').textContent=skCss()};
 
 // ---------- מסך כניסה (מוגדר ע"י מנהל, חל על כולם) ----------
 let prev=false;
 function applyLogin(L){L=Object.assign({},DL,L||{});
- const g=grad(L.bg,L.c1,L.c2)||'var(--bg)',nc=L.nc;
+ const g=grad(L.bg,L.c1,L.c2,0,L.dk)||'var(--bg)',nc=L.nc;
  const box={glass:'background:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.4)!important;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.3)',neon:`background:#0a1020!important;color:#e8f7ff;border:1px solid ${nc}!important;box-shadow:0 0 22px ${nc},inset 0 0 14px color-mix(in srgb,${nc} 25%,transparent)`,solid:''}[L.st]||'';
- st('lgCss').textContent=`#login{background:${g}!important;${L.an&&grad(L.bg,L.c1,L.c2)?'background-size:300% 300%!important;animation:skbg 14s ease infinite':''}}.lbox{${box}}${L.st!=='solid'?'.lbox :is(h2,.hint,label,#lm){color:inherit!important}':''}${L.st==='neon'?`.lbox h2{text-shadow:0 0 10px ${nc}}.lbox button.pri{background:${nc}!important;color:#001018!important;box-shadow:0 0 14px ${nc}}`:''}#lgLogo{max-height:70px;max-width:100%;object-fit:contain;margin:0 auto}`;
+ st('lgCss').textContent=`#login{background:${g}!important;${L.an&&grad(L.bg,L.c1,L.c2)?'background-size:300% 300%!important;animation:skbg 14s ease infinite':''}}.lbox{${box}}${L.st!=='solid'?'.lbox :is(h2,.hint,label,#lm){color:inherit!important}.lbox button.pri{border-color:rgba(255,255,255,.55)}':''}${L.st==='neon'?`.lbox h2{text-shadow:0 0 10px ${nc}}.lbox button.pri{background:${nc}!important;color:#001018!important;box-shadow:0 0 14px ${nc}}`:''}#lgLogo{max-height:70px;max-width:100%;object-fit:contain;margin:0 auto}`;
  const h=document.querySelector('.lbox h2');if(h)h.textContent=L.ti||'התחברות';
  let im=$('lgLogo');if(!im&&h){h.insertAdjacentHTML('beforebegin','<img id="lgLogo" alt="" hidden>');im=$('lgLogo')}
  if(im){const on=L.lg&&S.logo;im.hidden=!on;if(on)im.src=S.logo}}
@@ -2140,11 +2177,11 @@ acts.prev=()=>{prev=true;applyLogin(LK);$('login').hidden=false};
 const kSpec=()=>{const g=[
  {t:'סגנון כללי',s:[{k:'st',l:'סגנון',t:'sel',o:[['default','רגיל'],['glass','זכוכית (Glassmorphism)'],['transparent','שקוף'],['neon','ניאון זוהר'],['soft','רך (נאומורפי)'],['flat','שטוח מינימלי']]},{k:'op',l:'כמות צבע / שקיפות (%)',t:'rg',min:0,max:100},{k:'bl',l:'עוצמת טשטוש',t:'rg',min:0,max:40},{k:'nc',l:'צבע ניאון',t:'col'},{k:'gw',l:'עוצמת זוהר',t:'rg',min:0,max:40}]},
  {t:'איפה להחיל',s:[['side','תפריט צד'],['tabs','לשוניות וכפתורי סינון'],['tbl','טבלאות'],['card','כרטיסים וסטטיסטיקה'],['top','סרגל עליון'],['dlg','חלונות']].map(a=>({k:'sc.'+a[0],l:a[1],t:'tg'}))},
- {t:'רקע',s:[{k:'bg',l:'רקע לאתר',t:'sel',o:BGO},{k:'c1',l:'צבע ראשון',t:'col'},{k:'c2',l:'צבע שני',t:'col'},{k:'ang',l:'זווית',t:'rg',min:0,max:360,step:15},{k:'an',l:'רקע נע',t:'tg'}]},
+ {t:'רקע',s:[{k:'bg',l:'רקע לאתר',t:'sel',o:BGO},{k:'c1',l:'צבע ראשון',t:'col'},{k:'c2',l:'צבע שני',t:'col'},{k:'ang',l:'זווית',t:'rg',min:0,max:360,step:15},{k:'dk',l:'כהות הרקע (%)',t:'rg',min:0,max:80,step:5},{k:'an',l:'רקע נע',t:'tg'}]},
  {t:'תפריט, לשוניות וטבלאות',s:[{k:'fl',l:'תפריט צד צף',t:'tg'},{k:'flt',l:'סרגל עליון צף',t:'tg'},{k:'tab',l:'סגנון לשוניות',t:'sel',o:[['default','רגיל'],['pills','גלולות'],['underline','קו תחתון'],['bar','פס צד']]},{k:'tb',l:'סגנון טבלאות',t:'sel',o:[['default','רגיל'],['grid','רשת מלאה'],['lines','קווים נקיים'],['cards','שורות כרטיסים'],['minimal','מינימלי']]}]},
  {t:'אפקטים',s:[{k:'hov',l:'הרמה בריחוף',t:'tg'},{k:'grad',l:'כפתורים וכותרות בגרדיאנט',t:'tg'},{k:'sb',l:'פס גלילה צבעוני',t:'tg'}]}];
  return g};
-const lSpec=()=>[{t:'🔐 מסך כניסה (למנהל – חל על כולם)',s:[{k:'bg',l:'רקע',t:'sel',o:BGO.slice(1)},{k:'c1',l:'צבע ראשון (מותאם)',t:'col'},{k:'c2',l:'צבע שני (מותאם)',t:'col'},{k:'st',l:'סגנון הכרטיס',t:'sel',o:[['glass','זכוכית'],['neon','ניאון'],['solid','רגיל']]},{k:'nc',l:'צבע ניאון',t:'col'},{k:'ti',l:'כותרת (ריק = "התחברות")',t:'text'},{k:'lg',l:'הצגת לוגו',t:'tg'},{k:'an',l:'רקע נע',t:'tg'}]}];
+const lSpec=()=>[{t:'🔐 מסך כניסה (למנהל – חל על כולם)',s:[{k:'bg',l:'רקע',t:'sel',o:BGO.slice(1)},{k:'c1',l:'צבע ראשון (מותאם)',t:'col'},{k:'c2',l:'צבע שני (מותאם)',t:'col'},{k:'dk',l:'כהות הרקע (%)',t:'rg',min:0,max:80,step:5},{k:'st',l:'סגנון הכרטיס',t:'sel',o:[['glass','זכוכית'],['neon','ניאון'],['solid','רגיל']]},{k:'nc',l:'צבע ניאון',t:'col'},{k:'ti',l:'כותרת (ריק = "התחברות")',t:'text'},{k:'lg',l:'הצגת לוגו',t:'tg'},{k:'an',l:'רקע נע',t:'tg'}]}];
 const saveK=()=>{ls.set('tabu_skin',JSON.stringify(K));applyK()};
 const preBar=()=>`<div class="pre"><b style="width:100%">ערכות מוכנות:</b>${[['classic','קלאסי'],['glass','זכוכית Aurora'],['neon','ניאון לילה'],['ocean','אוקיינוס שקוף'],['sunset','שקיעה'],['soft','רך']].map(a=>`<button data-act="pre" data-v="${a[0]}">${a[1]}</button>`).join('')}</div>`;
 const pK=mkPanel('xpK','🎨 עיצוב מתקדם',kSpec,k=>gv(K,k),(k,v)=>{sp(K,k,v);saveK()},()=>{K=clone(DK);saveK()},preBar);
@@ -2625,6 +2662,138 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   const ntr=nt.parentElement,p={tb,tbi:[...document.querySelectorAll('tbody')].indexOf(tb),id:ntr.dataset.id||'',ri:[...tb.children].indexOf(ntr),ci:[...ntr.children].indexOf(nt),t:Date.now()};
   pend=p;if(el!==nt&&el.blur)el.blur();focusP(p);setTimeout(()=>focusP(p),0);
  },true);
+})();
+</script>
+
+<style>
+/* ===== אישור עירייה ===== */
+td.mun{min-width:215px}.munr{display:flex;gap:5px;align-items:center}
+.munr button{min-height:32px;padding:3px 9px;font-size:14px;white-space:nowrap}
+.munb.y{background:var(--okbg);color:var(--ok);border-color:var(--ok);font-weight:700}.munb.n{background:var(--warnbg);color:var(--warn);border-color:var(--warn);font-weight:700}
+.munl{border-radius:6px;padding:4px 9px;font-size:14px;font-weight:700;white-space:nowrap;border:1px solid}.munl.y{background:var(--okbg);color:var(--ok)}.munl.n{background:var(--warnbg);color:var(--warn)}
+.munt{font-size:13px;color:var(--mut);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}.munt.tk0{color:var(--warn);font-weight:500}
+body.guest .munh,body.ro .munh{pointer-events:auto}
+#muF{display:grid;gap:8px;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--row)}#muF[hidden]{display:none}
+#muF label{display:grid;gap:3px;font-size:14px;color:var(--mut)}#muF :is(input,select,textarea){font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-height:40px;width:100%}
+.mug{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#muH{max-height:260px;overflow:auto}.muh{display:flex;gap:8px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid var(--line)}.muh>div{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}.muh small{display:block;color:var(--mut)}.muh button{min-height:28px;padding:0 8px}
+/* ===== יציאה ומזעור בכל חלון ===== */
+dialog{--dpy:18px;--dpx:18px}
+.wbar{position:sticky;top:calc(var(--dpy)*-1);z-index:6;display:flex;align-items:center;gap:6px;margin:calc(var(--dpy)*-1) calc(var(--dpx)*-1) 12px;padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.wbar>:first-child{flex:1;min-width:0;margin:0!important;font-size:19px;font-weight:700;overflow-wrap:anywhere}
+.wbar button,.cph .wmin{min-height:36px;min-width:40px;padding:0 10px;justify-content:center;flex:none}
+.cph .wmin{background:rgba(255,255,255,.2);color:inherit;border-color:rgba(255,255,255,.5)}
+.xh .wmin{margin-inline-end:6px}
+#dock{position:fixed;inset:auto 0 calc(10px + env(safe-area-inset-bottom,0px)) 0;width:auto;max-width:none;margin:0 auto;padding:0 76px;border:0;background:none;overflow:visible;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none;z-index:68;direction:rtl;color:var(--ink)}
+#dock:empty{display:none}
+.dk{display:inline-flex;align-items:stretch;max-width:min(300px,100%);background:var(--card);border:2px solid var(--ac);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.35);overflow:hidden;pointer-events:auto}
+.dk button{border:0;border-radius:0;min-height:42px;background:none}.dk button:first-child{flex:1;min-width:0}.dk button:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dk button+button{border-inline-start:1px solid var(--line);padding:0 12px}.dk button:hover{background:var(--ac2)}
+@media screen and (max-width:760px){dialog{--dpy:16px;--dpx:14px}#dock{padding:0 64px}}
+@media screen and (max-width:700px){html:not(.m-tbl) .wrap tbody td.mun{grid-column:1/-1}.munt{max-width:none;white-space:normal}.munr button{min-height:40px}}
+@media print{#dock{display:none!important}}
+</style>
+<dialog id="dlgM" style="width:min(620px,95vw)"><h2 id="muT"></h2>
+<div id="muS" class="munr" style="flex-wrap:wrap"></div>
+<div id="muF"><b>רישום חדש</b>
+<div class="mug"><label>סוג הרישום<select id="muK"><option value="note">הערה</option><option value="take">האישור נלקח</option><option value="back">האישור הוחזר</option></select></label>
+<label>תאריך<input type="date" id="muD"></label><label id="muWl"><span id="muWt"></span><input type="text" id="muW" autocomplete="off"></label></div>
+<label>הערה<textarea id="muX" rows="2" placeholder="לדוגמה: נלקח להחתמה, יוחזר ביום ראשון"></textarea></label>
+<div class="arow" style="margin:0"><button class="pri" id="muA">שמירת הרישום</button><span id="muE" role="alert" style="color:var(--warn);font-weight:500"></span></div></div>
+<h3 style="margin:14px 0 4px">היסטוריה</h3><div id="muH"></div></dialog>
+<script>
+// ================= אישור עירייה: סימון, נעילה, הערות והיסטוריה =================
+(function(){
+let MU=null;
+const row=()=>MU&&(S.rows[MU.y]||{})[MU.id],edit=()=>!!ME&&LV[permOf('tabu')]>=2;
+const KN={y:'✓ סרוק – כן',n:'✕ סרוק – לא',lock:'🔒 ננעל',unlock:'🔓 הנעילה נפתחה',note:'📝 הערה',take:'📤 האישור נלקח',back:'📥 האישור הוחזר'};
+const rec=(k,x)=>({['munH/'+uid()]:{t:Date.now(),u:ME?ME.name:'',k,...x}});
+async function doMu(a,y,id){
+ const g=()=>(S.rows[y]||{})[id],p='rows/'+y+'/'+id,r=g();if(!r||!edit())return;
+ if(a==='y')updP(p,{mun:'y',munD:iso(),munL:1,...rec('y',{d:iso()})});
+ else if(a==='n')updP(p,{mun:'n',munD:'',munL:1,...rec('n')});
+ else if(a==='lock'&&r.mun)updP(p,{munL:1,...rec('lock')});
+ else if(a==='unlock'){
+  const was=r.mun==='y'?'כן, '+fmt(r.munD):'לא';
+  if(await ask('לפתוח את הנעילה של אישור העירייה'+(r.addr?' ('+addrFull(r)+')':'')+'?\nהסימון הנוכחי: '+was+'. הפתיחה תירשם בהיסטוריה.')&&g())updP(p,{munL:0,...rec('unlock',{x:'היה מסומן: '+was})})}
+}
+function kind(){const k=$('muK').value;$('muWl').hidden=k==='note';$('muWl').style.display=k==='note'?'none':'';$('muWt').textContent=k==='back'?'מי החזיר':'מי לקח'}
+function draw(){
+ const r=row();if(!r){$('dlgM').close();return}
+ $('muT').textContent='אישור עירייה – '+(addrFull(r)||'שורה '+(r.num||''));
+ $('muS').innerHTML='<b>האישור סרוק:</b>'+(edit()||r.munL?munBtns(r):r.mun==='y'?'כן · '+fmt(r.munD):r.mun==='n'?'לא':'לא סומן')+(munTxt(r)?'<span style="color:'+(r.munT?'var(--warn)':'var(--mut)')+'">'+esc(munTxt(r))+'</span>':'');
+ $('muS').querySelectorAll('button').forEach(b=>b.removeAttribute('tabindex'));
+ if(!edit())$('muS').querySelectorAll('button').forEach(b=>b.remove());
+ $('muF').hidden=!edit();
+ const h=r.munH||{};
+ $('muH').innerHTML=Object.keys(h).sort((a,b)=>h[b].t-h[a].t).map(i=>{const e=h[i];
+  return `<div class="muh" data-h="${esc(i)}"><div><b>${KN[e.k]||''}</b>${e.d?' · '+fmt(e.d):''}${e.w?' · '+esc(e.w):''}${e.x?'\n'+esc(e.x):''}<small>נרשם ${new Date(e.t).toLocaleString('he-IL')} · ${esc(e.u)}</small></div>${isA()?'<button data-hd title="מחיקת הרישום" aria-label="מחיקת הרישום">🗑</button>':''}</div>`}).join('')||'<p class="hint">עדיין אין רישומים.</p>';
+}
+function openMu(id){MU={y:year,id};$('muK').value='note';$('muD').value=iso();$('muW').value=$('muX').value=$('muE').textContent='';kind();draw();$('dlgM').showModal()}
+$('muK').onchange=kind;
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-mu]');if(!b)return;const id=b.closest('tr').dataset.id;b.dataset.mu==='open'?openMu(id):doMu(b.dataset.mu,year,id)});
+$('muS').onclick=e=>{const b=e.target.closest('[data-mu]');if(b&&MU)doMu(b.dataset.mu,MU.y,MU.id)};
+$('muA').onclick=()=>{
+ const r=row(),k=$('muK').value,w=k==='note'?'':$('muW').value.trim(),x=$('muX').value.trim(),d=$('muD').value||iso();if(!r||!edit())return;
+ if(k==='note'&&!x){$('muE').textContent='יש לכתוב הערה.';$('muX').focus();return}
+ if(k==='take'&&!w){$('muE').textContent='יש לרשום מי לקח את האישור.';$('muW').focus();return}
+ updP('rows/'+MU.y+'/'+MU.id,{...(k==='take'?{munT:1,munW:w,munTD:d,munN:x}:k==='back'?{munT:0,munW:'',munTD:'',munN:x}:{munN:x}),...rec(k,{d,w,x})});
+ $('muW').value=$('muX').value='';$('muK').value='note';kind();$('muE').textContent=''};
+$('muH').onclick=async e=>{const b=e.target.closest('[data-hd]');if(!b||!MU)return;const p='rows/'+MU.y+'/'+MU.id+'/munH/'+b.closest('.muh').dataset.h;if(await ask('למחוק את הרישום מההיסטוריה? הסימון וההערה שבשורה לא ישתנו.'))setP(p,null)};
+const _rm=refresh;refresh=()=>{_rm();if($('dlgM').open)draw()};
+window.__munDraw=draw;
+render();
+})();
+
+// ================= יציאה (✕) ומזעור (—) בכל חלון קופץ =================
+(function(){
+const M=new Map(),stack=[],dock=document.createElement('div');dock.id='dock';dock.className='no-print';dock.setAttribute('role','region');dock.setAttribute('aria-label','חלונות ממוזערים');
+const pop='showPopover' in dock;if(pop)dock.setAttribute('popover','manual');document.body.appendChild(dock);
+const TT={dlg2:'הודעה',dlgp:'בחירת כללים'},CX={dlgd:'dNo',dlgp:'pno',dlgx:'xNo'},LOC=['dlgd','dlgp','dlgx','dlgM'];
+// חלון שממתין לתשובה חוזר ללשונית ולשנה שבהן נפתח, כדי שהאישור יחול על השורה הנכונה
+const ctx=()=>({v:view,y:year,e:eyear,ord:Y.ord,info:Y.info,imp:Y.imp});
+const go=c=>{if(c.v!==view)setView(c.v);if(c.y!==year)pickYear(c.y);if(c.e!==eyear)pickEY(c.e);['ord','info','imp'].forEach(m=>{if(c[m]!==Y[m])pickY(m,c[m])})};
+function paint(){
+ dock.innerHTML='';
+ M.forEach((w,k)=>{const el=document.createElement('div');el.className='dk';el.innerHTML='<button type="button"><span></span></button><button type="button" title="יציאה">✕</button>';
+  const [a,b]=el.children;a.title='פתיחת החלון: '+w.t;a.firstChild.textContent='▢ '+w.t;b.setAttribute('aria-label','יציאה: '+w.t);
+  a.onclick=()=>{M.delete(k);paint();w.open()};b.onclick=()=>{M.delete(k);paint();w.quit()};dock.appendChild(el)});
+ // בזמן שחלון אחר פתוח, הסרגל עובר לתוכו – אחרת הדפדפן חוסם את הלחיצה עליו
+ for(let i=stack.length-1;i>=0;i--)if(!stack[i].open)stack.splice(i,1);
+ const p=stack[stack.length-1]||document.body;if(dock.parentNode!==p)p.appendChild(dock);
+ if(pop)try{const o=dock.matches(':popover-open');if(M.size){if(o)dock.hidePopover();dock.showPopover()}else if(o)dock.hidePopover()}catch(e){}
+}
+const titleOf=d=>{const h=d.querySelector('.wbar>:first-child,.cph>b');return(h?h.textContent:'').trim()||'חלון'};
+function quit(d){
+ if(CX[d.id]){$(CX[d.id]).click();if(d.open)d.close();return}
+ if(d.dispatchEvent(new Event('cancel',{cancelable:true}))&&d.open)d.close()}
+function minimize(d){
+ const c=ctx();
+ if(d.id==='dlg2'){const q=askCur,v=$('i2').value,o=q.o;d.close();
+  const nav=o.ctx||(!o.alert&&!o.free);
+  M.set({},{t:q.msg.replace(/\s+/g,' ').slice(0,60),open:()=>{if(nav)go(c);ask(q.msg,o.input?{...o,def:v}:o).then(q.res)},quit:()=>{if(o.ctx)go(c);q.res(o.input?null:false)}});
+ }else{const snap=ls.get(KS),t=titleOf(d);d.close();
+  M.set(d,{t,open:()=>{if(LOC.includes(d.id))go(c);d.showModal();if(ls.get(KS)!==snap)refresh()},quit:()=>{if(CX[d.id])$(CX[d.id]).click()}})}
+ paint()}
+const btn=(c,t,x,f)=>{const b=document.createElement('button');b.type='button';b.className=c;b.title=t;b.setAttribute('aria-label',t);b.textContent=x;b.onclick=f;return b};
+document.querySelectorAll('dialog').forEach(d=>{
+ const mn=btn('wmin','מזעור','—',()=>minimize(d)),cph=d.querySelector('.cph');
+ if(cph)cph.insertBefore(mn,cph.querySelector('.cpx'));
+ else{const bar=document.createElement('div');bar.className='wbar';let h=d.firstElementChild;
+  if(!h||!/^H[23]$/.test(h.tagName)){h=document.createElement('b');h.textContent=TT[d.id]||''}
+  bar.append(h,mn,btn('wx','יציאה','✕',()=>quit(d)));d.prepend(bar)}
+ const sm=d.showModal;
+ d.showModal=function(){M.delete(d);if(!d.open)sm.call(d);const i=stack.indexOf(d);if(i>=0)stack.splice(i,1);stack.push(d);
+  const a=document.activeElement;if(a&&a.closest('.wbar,.cph')){const f=[...d.querySelectorAll('input,select,textarea,button')].find(x=>!x.closest('.wbar,.cph')&&!x.disabled&&x.offsetParent!==null);if(f)f.focus({preventScroll:true})}
+  paint()};
+ d.addEventListener('close',paint)});
+// לוחות צד (עיצוב, נגישות, מסך כניסה)
+document.querySelectorAll('.xp').forEach(p=>{const x=p.querySelector('.xc');if(!x)return;x.title='יציאה';x.setAttribute('aria-label','יציאה');
+ x.before(btn('wmin','מזעור','—',e=>{e.stopPropagation();const t=p.querySelector('.xh b').textContent;p.classList.remove('open');
+  M.set(p,{t,open:()=>{document.querySelectorAll('.xp.open').forEach(q=>q.classList.remove('open'));if(p.draw)p.draw();p.classList.add('open')},quit:()=>{}});paint()}));
+ new MutationObserver(()=>{if(p.classList.contains('open')&&M.delete(p))paint()}).observe(p,{attributes:true,attributeFilter:['class']})});
+// יציאה מהמערכת סוגרת גם חלונות ממוזערים
+$('bOut').addEventListener('click',()=>{const w=[...M.values()];M.clear();paint();w.forEach(x=>{try{x.quit()}catch(e){}})});
 })();
 </script>
 
